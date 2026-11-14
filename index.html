@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f4a">
+  <meta name="description" content="Trace ton parcours au doigt : distance et dénivelé, collé aux routes et aux sentiers.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Trace">
+  <title>Trace</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+  <div id="map" aria-label="Carte"></div>
+
+  <header class="stats" id="stats" aria-live="polite">
+    <div class="stat"><span class="v" id="sDist" data-testid="distance">0 m</span><span class="l">distance</span></div>
+    <div class="stat"><span class="v" id="sUp" data-testid="up">0 m</span><span class="l">D+</span></div>
+    <div class="stat"><span class="v" id="sDown" data-testid="down">0 m</span><span class="l">D−</span></div>
+    <div class="busy" id="busy" hidden aria-label="Calcul en cours"></div>
+  </header>
+
+  <div class="side">
+    <button type="button" class="fab" id="locate" aria-label="Me localiser" title="Me localiser">◎</button>
+    <button type="button" class="fab" id="layersBtn" aria-label="Fond de carte" title="Fond de carte">▦</button>
+  </div>
+
+  <section class="profile" id="profile" hidden>
+    <div class="profile-chart" id="profileChart" data-testid="profile"></div>
+  </section>
+
+  <nav class="bar" aria-label="Outils">
+    <div class="modes" role="radiogroup" aria-label="Mode">
+      <button type="button" role="radio" data-mode="pan" aria-checked="false"><span class="ic">✋</span>Carte</button>
+      <button type="button" role="radio" data-mode="draw" aria-checked="true"><span class="ic">✍️</span>Doigt</button>
+      <button type="button" role="radio" data-mode="points" aria-checked="false"><span class="ic">📍</span>Points</button>
+      <button type="button" id="magnet" class="toggle" aria-pressed="true" title="Coller aux chemins"><span class="ic">🧲</span>Aimant</button>
+    </div>
+    <div class="actions">
+      <button type="button" id="undo" aria-label="Annuler le dernier tronçon"><span class="ic">↶</span>Annuler</button>
+      <button type="button" id="loop" aria-label="Boucler jusqu'au départ"><span class="ic">⟲</span>Boucle</button>
+      <button type="button" id="clear" aria-label="Tout effacer"><span class="ic">✕</span>Effacer</button>
+      <button type="button" id="moreBtn" aria-label="Plus d'options" aria-expanded="false"><span class="ic">⋯</span>Plus</button>
+    </div>
+  </nav>
+
+  <div class="sheet" id="more" hidden>
+    <button type="button" id="reverse">⇄ Inverser le sens</button>
+    <button type="button" id="profileBtn">⛰ Profil d'altitude</button>
+    <button type="button" id="exportBtn">⬇︎ Exporter en GPX (Garmin)</button>
+    <button type="button" id="saveBtn">★ Enregistrer ce parcours</button>
+    <button type="button" id="listBtn">☰ Mes parcours</button>
+  </div>
+
+  <div class="sheet" id="layers" hidden role="radiogroup" aria-label="Fond de carte"></div>
+
+  <div class="sheet tall" id="saved" hidden>
+    <h2>Mes parcours</h2>
+    <ul id="savedList"></ul>
+  </div>
+
+  <dialog id="saveDialog">
+    <form method="dialog" id="saveForm">
+      <label for="saveName">Nom du parcours</label>
+      <input id="saveName" maxlength="60" required autocomplete="off">
+      <div class="dlg-btns">
+        <button value="cancel" type="button" id="saveCancel">Annuler</button>
+        <button value="ok" type="submit" class="primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="updbar" id="updateBanner" role="status" aria-live="polite" hidden>
+    <div class="updbar-in">
+      <span class="updbar-txt"><b>Nouvelle version disponible.</b> Ton parcours est gardé.</span>
+      <button type="button" class="updbar-btn" id="updateBtn">Mettre à jour</button>
+      <button type="button" class="updbar-x" id="updateLater" aria-label="Plus tard">✕</button>
+    </div>
+  </div>
+
+  <div class="iab" id="iabBox" hidden>
+    <p>Tu es dans <b id="iabApp">le navigateur d’une appli</b> : tes parcours y restent enfermés et l’appli ne s’installe pas.
+      Ouvre-la plutôt dans <span class="iab-nav">ton navigateur</span>.</p>
+    <div class="dlg-btns">
+      <button type="button" id="iabOpen" class="primary">Ouvrir dans <span class="iab-nav">mon navigateur</span></button>
+      <button type="button" id="iabCopy">Copier le lien</button>
+      <button type="button" id="iabClose">Plus tard</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
